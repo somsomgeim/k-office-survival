@@ -932,6 +932,26 @@ function renderRelicInspectModal() {
   `;
 }
 
+function renderVipModal() {
+  if (modalOverlay !== 'vip') return '';
+  return `
+    <div class="modal-backdrop">
+      <div class="modal-card" style="max-width:420px;border-color:var(--accent-gold);">
+        <div class="section-title" style="color:var(--accent-gold);">
+          <span>👑 ${t('Executive Founder Pack VIP 코드', 'Executive Founder Pack VIP Code')}</span>
+          <button class="mini-btn" data-act="close-modal">✕</button>
+        </div>
+        <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 10px;">${t('Itch.io $1.99 서포터 팩에 동봉된 VIP 코드를 입력하면 +300 카르마와 골드 시그니엘 프레임이 영구 적용됩니다.', 'Enter the VIP code included in the $1.99 Itch.io Supporter Pack to permanently unlock +300 Karma and the Golden Signiel frame.')}</p>
+        <input id="vip-code-input" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SIGNIEL2027" aria-label="VIP Code" style="width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--accent-gold);background:#0b1020;color:#fff;font-family:var(--font-px);font-size:18px;letter-spacing:2px;text-transform:uppercase;outline:none;box-sizing:border-box;" />
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+          <button class="mini-btn" data-act="close-modal">${t('취소', 'Cancel')}</button>
+          <button class="mini-btn gold" data-act="submit-vip">${t('코드 등록', 'Redeem Code')}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderPlayScreen() {
   const tabBody = activeTab === 'career' ? renderCareerTab()
     : activeTab === 'invest' ? renderInvestTab()
@@ -987,6 +1007,7 @@ function render() {
     ${renderKarmaModal()}
     ${renderCodexModal()}
     ${renderRelicInspectModal()}
+    ${renderVipModal()}
     ${toastMsg ? `<div class="toast-bar">${toastMsg}</div>` : ''}
   `;
 }
@@ -1189,28 +1210,42 @@ $root.addEventListener('click', (e) => {
     const r = buyKarmaPerk(meta, el.dataset.id);
     if (r.ok) { sfx.levelUp(); render(); }
   } else if (act === 'redeem-vip') {
-    const raw = window.prompt(t('Executive Founder Pack VIP 코드를 입력하세요 (Itch.io $1.99 서포터 팩 동봉):', 'Enter your Executive Founder Pack VIP Code (included in $1.99 Supporter Pack):'), '');
-    if (raw) {
-      const code = raw.trim().toUpperCase();
-      if (code === 'SIGNIEL2027' || code === 'FOUNDER2027' || code === 'EXECUTIVE2027') {
-        if (!meta.vipFounder) {
-          meta.vipFounder = true;
-          meta.karma = (meta.karma || 0) + 300;
-          saveMeta(meta);
-          sfx.levelUp();
-          showToast('👑 시그니엘 VIP Founder 해금! +300 카르마 & 골드 프레임이 적용되었습니다!', '👑 Signiel VIP Founder Unlocked! +300 Karma & Gold Executive Frame active!');
-        } else {
-          showToast('이미 VIP Founder 특전이 활성화되어 있습니다.', 'VIP Founder perks are already active.');
-        }
+    modalOverlay = 'vip';
+    sfx.tab();
+    render();
+    const inp = document.getElementById('vip-code-input');
+    if (inp) inp.focus();
+  } else if (act === 'submit-vip') {
+    const code = (document.getElementById('vip-code-input')?.value || '').trim().toUpperCase();
+    modalOverlay = null;
+    if (code === 'SIGNIEL2027' || code === 'FOUNDER2027' || code === 'EXECUTIVE2027') {
+      if (!meta.vipFounder) {
+        meta.vipFounder = true;
+        meta.karma = (meta.karma || 0) + 300;
+        saveMeta(meta);
+        sfx.levelUp();
+        showToast('👑 시그니엘 VIP Founder 해금! +300 카르마 & 골드 프레임이 적용되었습니다!', '👑 Signiel VIP Founder Unlocked! +300 Karma & Gold Executive Frame active!');
       } else {
-        sfx.loss();
-        showToast('유효하지 않은 코드입니다. Itch.io Executive Founder Pack($1.99)에서 확인하세요.', 'Invalid code. Check the $1.99 Executive Founder Pack on Itch.io.');
+        showToast('이미 VIP Founder 특전이 활성화되어 있습니다.', 'VIP Founder perks are already active.');
       }
+    } else if (!code) {
+      showToast('VIP 코드를 입력해 주세요. Itch.io Executive Founder Pack($1.99)에 동봉되어 있습니다.', 'Please enter your VIP code. It is included in the $1.99 Executive Founder Pack on Itch.io.');
+    } else {
+      sfx.loss();
+      showToast('유효하지 않은 코드입니다. Itch.io Executive Founder Pack($1.99)에서 확인하세요.', 'Invalid code. Check the $1.99 Executive Founder Pack on Itch.io.');
     }
   } else if (act === 'close-modal' || act === 'close-modal-title') {
     modalOverlay = null;
     sfx.click();
     render();
+  }
+});
+
+$root.addEventListener('keydown', (e) => {
+  if (e.target && e.target.id === 'vip-code-input' && e.key === 'Enter') {
+    e.preventDefault();
+    const btn = $root.querySelector('[data-act="submit-vip"]');
+    if (btn) btn.click();
   }
 });
 

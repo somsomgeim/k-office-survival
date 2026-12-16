@@ -59,6 +59,11 @@ function t(ko, en) {
   return meta.lang === 'en' ? en : ko;
 }
 
+// Store builds (e.g. ONE store) hide external DLC/store links to keep store review clean.
+function isOneStorePlatform() {
+  return typeof window !== 'undefined' && window.__KOFFICE_PLATFORM__ === 'onestore';
+}
+
 function showToast(ko, en) {
   toastMsg = t(ko, en);
   render();
@@ -229,7 +234,7 @@ function renderTopBar() {
       <div class="brand-chip" style="cursor:pointer" data-act="go-title">
         <span>🏙️ ${t('2,000만 분의 1', '1 in 20M')}</span>
         <span class="brand-badge">v2.0 PIXEL</span>
-        ${meta.vipFounder ? `<span class="brand-badge" style="border-color:#f59e0b;color:#fcd34d;background:rgba(245,158,11,0.18);">👑 VIP FOUNDER</span>` : ''}
+        ${!isOneStorePlatform() && meta.vipFounder ? `<span class="brand-badge" style="border-color:#f59e0b;color:#fcd34d;background:rgba(245,158,11,0.18);">👑 VIP FOUNDER</span>` : ''}
       </div>
       <div class="top-controls">
         ${screen === 'play' && state ? `
@@ -317,10 +322,10 @@ function renderTitleScreen() {
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button class="mini-btn gold" data-act="open-karma">✨ ${t('전생 특전 트리', 'Karma Prestige')} (${meta.karma}K)</button>
           <button class="mini-btn" data-act="open-codex">📖 ${t('엔딩·업적 도감', 'Codex')} (${meta.unlockedEndings.length}/20)</button>
-          ${meta.vipFounder
+          ${isOneStorePlatform() ? '' : (meta.vipFounder
             ? `<span class="brand-badge" style="border-color:#f59e0b;color:#fcd34d;">👑 ${t('시그니엘 VIP 해금됨 (+300K)', 'VIP Founder Unlocked (+300K)')}</span>`
-            : `<button class="mini-btn gold" data-act="redeem-vip">👑 ${t('VIP 코드 입력', 'VIP Code')}</button>`}
-          <a href="https://itch.io/c/8689890/unityvrm-tools-3d-winter-sale-25-to-40" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;color:var(--accent-cyan);">🛠️ Studio Assets & Winter Sale</a>
+            : `<button class="mini-btn gold" data-act="redeem-vip">👑 ${t('VIP 코드 입력', 'VIP Code')}</button>`)}
+          ${isOneStorePlatform() ? '' : `<a href="https://itch.io/c/8689890/unityvrm-tools-3d-winter-sale-25-to-40" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;color:var(--accent-cyan);">🛠️ Studio Assets & Winter Sale</a>`}
         </div>
       </div>
     </main>

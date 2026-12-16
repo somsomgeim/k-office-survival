@@ -65,6 +65,12 @@ class SoundEngine {
     this._tone(680, 0.045, 'triangle', 0.08, 0, 320);
   }
 
+  // Chunky arcade button press (low thump + crisp click) for main action cards
+  punch() {
+    this._tone(120, 0.07, 'sine', 0.22, 0, 68);
+    this._tone(760, 0.035, 'triangle', 0.1, 0, 420);
+  }
+
   // Tab switch subtle whoosh-pop
   tab() {
     this._tone(420, 0.055, 'sine', 0.07, 0, 620);

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <base href="../" />
+  <title>2,000만 분의 1: 대한민국 직장인 생존기 v2.0 | K-Office Roguelike Tycoon</title>
+  <meta name="description" content="창문 없는 고시원에서 시그니엘 100층까지! 120턴 월간제·24종 Balatro식 시너지 유물·6개 연속 스토리 아크·한국 실전 세금/부동산/부업 제국 하이비트 도트 웹게임 (KO/EN 무료 플레이)" />
+  <meta property="og:title" content="2,000만 분의 1: 대한민국 직장인 생존기 v2.0 (Hi-Bit Pixel Roguelike)" />
+  <meta property="og:description" content="고시원에서 시그니엘까지! 24종 유물 콤보 × 6개 연속 부메랑 아크 × 20개 멀티 엔딩 무료 도트 웹게임" />
+  <meta property="og:image" content="https://somsomgeim.github.io/k-office-survival/art/itch_cover_630x500.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <style>
+    html, body { overscroll-behavior: none; }
+    #os-boot { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0b1020; color: #fde68a; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; padding: 20px; text-align: center; transition: opacity .25s ease; }
+    #os-boot.is-done { opacity: 0; pointer-events: none; }
+    #os-boot .logo { width: 96px; height: 96px; border-radius: 20px; border: 2px solid #38bdf8; object-fit: cover; image-rendering: pixelated; box-shadow: 0 0 24px rgba(56,189,248,.35); }
+    #os-boot .title { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    #os-boot .sub { font-size: 12px; color: #94a3b8; }
+    #os-boot .track { width: 190px; height: 8px; border-radius: 99px; background: #1e293b; overflow: hidden; }
+    #os-boot .fill { height: 100%; width: 8%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #facc15); transition: width .15s ease; }
+    #os-boot .rating-note { font-size: 11px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div id="os-boot" role="status" aria-live="polite">
+    <img class="logo" src="./art/itch_cover_630x500.png" alt="2,000만 분의 1" />
+    <div class="title">2,000만 분의 1: 직장인 생존기 v2.0</div>
+    <div class="sub" id="os-boot-sub">로딩 중…</div>
+    <div class="track"><div class="fill" id="os-boot-fill"></div></div>
+    <div class="rating-note" id="os-rating-note">ONE store 자체등급분류 심의 완료 후 이용등급이 표시됩니다.</div>
+  </div>
+  <div id="app"></div>
+
+  <script type="module">
+    // ONE store H5 Game SDK (v1.2.0) bootstrap — runs standalone in a normal browser.
+    // Registered URL for ONE store Web / AI Game: /onestore/ (this file).
+    const bootEl = document.getElementById("os-boot");
+    const subEl = document.getElementById("os-boot-sub");
+    const fillEl = document.getElementById("os-boot-fill");
+    let loaded = false;
+
+    const setProgress = (p) => { if (fillEl) fillEl.style.width = Math.max(8, Math.min(100, p)) + "%"; };
+
+    async function loadGame() {
+      if (loaded) return;
+      loaded = true;
+      try {
+        await import("./src/ui/app.js");
+      } catch (e) {
+        console.error("Game boot failed", e);
+        loaded = false;
+        if (subEl) subEl.textContent = "게임을 불러오지 못했습니다. 새로고침해 주세요.";
+        return;
+      }
+      setProgress(100);
+      if (bootEl) {
+        bootEl.classList.add("is-done");
+        setTimeout(() => { try { bootEl.remove(); } catch {} }, 350);
+      }
+    }
+
+    // Safety fallback: never trap the player on the loading screen.
+    setTimeout(() => { if (!loaded) loadGame(); }, 4500);
+
+    let createSDK = null;
+    try {
+      ({ createSDK } = await import("https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js"));
+    } catch (e) {
+      console.warn("ONE store SDK unavailable; running standalone", e);
+    }
+
+    if (!createSDK) {
+      await loadGame();
+    } else {
+      const sdk = createSDK();
+      let ctx = {};
+      const hooks = () => window.KOffice || {};
+      const applySafeArea = (info) => {
+        const sa = info && info.safeArea;
+        if (!sa) return;
+        const r = document.documentElement.style;
+        r.setProperty("--safe-top", (sa.top || 0) + "px");
+        r.setProperty("--safe-bottom", (sa.bottom || 0) + "px");
+        r.setProperty("--safe-left", (sa.left || 0) + "px");
+        r.setProperty("--safe-right", (sa.right || 0) + "px");
+        document.body.style.paddingTop = (sa.top || 0) + "px";
+        document.body.style.paddingBottom = (sa.bottom || 0) + "px";
+        document.body.style.paddingLeft = (sa.left || 0) + "px";
+        document.body.style.paddingRight = (sa.right || 0) + "px";
+      };
+
+      // Lifecycle listeners MUST be registered before initializeAsync().
+      sdk.on("pause", () => { try { hooks().pause?.(); } catch {} });
+      sdk.on("resume", () => { try { hooks().resume?.(); } catch {} });
+      sdk.on("exit", () => { try { hooks().saveNow?.(); } catch {} });
+      sdk.onBackPressed(() => {
+        if (!loaded) return true; // consume back presses while loading
+        try { return !!hooks().handleBack?.(); } catch { return false; }
+      });
+
+      try {
+        const info = await sdk.initializeAsync();
+        if (info && info.err) {
+          // Unsupported environment (normal browser): keep the game fully playable.
+          console.info("ONE store SDK not active:", info.err);
+          await loadGame();
+        } else {
+          ctx = info || {};
+          applySafeArea(ctx);
+          // Report real boot progress to ONE store loading UI, then start.
+          const steps = [18, 38, 62, 86, 100];
+          for (const p of steps) {
+            setProgress(p);
+            try { sdk.setLoadingProgress(p); } catch {}
+            await new Promise((r) => setTimeout(r, 80));
+          }
+          await sdk.startGameAsync();
+          await loadGame();
+        }
+      } catch (e) {
+        console.warn("ONE store SDK init/start failed; running standalone", e);
+        await loadGame();
+      }
+    }
+  </script>
+</body>
+</html>

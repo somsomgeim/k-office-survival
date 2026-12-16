@@ -1249,5 +1249,24 @@ $root.addEventListener('keydown', (e) => {
   }
 });
 
+// Platform hooks (used by ONE store H5 SDK wrapper and other WebView hosts).
+// Safe no-ops when the game runs standalone in a normal browser.
+window.KOffice = {
+  pause() { try { if (sfx.ctx && sfx.ctx.state === 'running') sfx.ctx.suspend(); } catch {} },
+  resume() { try { if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume(); } catch {} },
+  saveNow() {
+    try { if (state && !state.ended) saveRun(state); saveMeta(meta); } catch {}
+  },
+  handleBack() {
+    if (modalOverlay) {
+      modalOverlay = null;
+      try { sfx.click(); } catch {}
+      render();
+      return true;
+    }
+    return false;
+  }
+};
+
 // Boot!
 render();

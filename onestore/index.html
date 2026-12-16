@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://somsomgeim.github.io/k-office-survival/art/itch_cover_630x500.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="./src/styles/main.css" />
+  <link rel="stylesheet" href="./src/styles/main.css?v=3" />
   <style>
     html, body { overscroll-behavior: none; }
     #os-boot { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0b1020; color: #fde68a; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; padding: 20px; text-align: center; transition: opacity .25s ease; }
@@ -49,7 +49,7 @@
       if (loaded) return;
       loaded = true;
       try {
-        await import("./src/ui/app.js");
+        await import("./src/ui/app.js?v=3");
       } catch (e) {
         console.error("Game boot failed", e);
         loaded = false;
